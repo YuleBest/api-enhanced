@@ -193,6 +193,31 @@ async function constructServer(moduleDefs) {
   app.set('trust proxy', true)
 
   /**
+   * API key authentication (optional)
+   * Set the API_KEY environment variable to require clients to send the
+   * key via the `X-API-Key` header or the `key` query parameter.
+   * When API_KEY is unset, no authentication is performed.
+   */
+  const { API_KEY } = process.env
+  if (API_KEY) {
+    const crypto = require('crypto')
+    const expected = Buffer.from(API_KEY)
+    app.use((req, res, next) => {
+      if (req.method === 'OPTIONS') return next()
+      const provided = Buffer.from(
+        req.headers['x-api-key'] || req.query.key || '',
+      )
+      const valid =
+        provided.length === expected.length &&
+        crypto.timingSafeEqual(provided, expected)
+      if (!valid) {
+        return res.status(401).json({ code: 401, message: 'Invalid API key' })
+      }
+      next()
+    })
+  }
+
+  /**
    * Serving static files
    */
   app.use(express.static(path.join(__dirname, 'public')))
