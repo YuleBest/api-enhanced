@@ -210,6 +210,7 @@ async function constructServer(moduleDefs) {
         req.method === 'GET' &&
         (req.path === '/' ||
           req.path.endsWith('.html') ||
+          req.path === '/docs' ||
           req.path.startsWith('/docs/') ||
           req.path.startsWith('/static/'))
       ) {
