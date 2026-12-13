@@ -204,6 +204,17 @@ async function constructServer(moduleDefs) {
     const expected = Buffer.from(API_KEY)
     app.use((req, res, next) => {
       if (req.method === 'OPTIONS') return next()
+      // Public static pages (homepage / API docs) do not require the key;
+      // the API calls made from them still do.
+      if (
+        req.method === 'GET' &&
+        (req.path === '/' ||
+          req.path.endsWith('.html') ||
+          req.path.startsWith('/docs/') ||
+          req.path.startsWith('/static/'))
+      ) {
+        return next()
+      }
       const provided = Buffer.from(
         req.headers['x-api-key'] || req.query.key || '',
       )
